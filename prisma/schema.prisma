@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  balance      Float    @default(10000)
+  currency     String   @default("USD")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  bets         Bet[]
+}
+
+model Meeting {
+  id         String   @id @default(cuid())
+  externalId String?
+  region     String
+  courseName String
+  date       String
+  going      String?
+  source     String   @default("seed")
+  updatedAt  DateTime @updatedAt
+  createdAt  DateTime @default(now())
+  races      Race[]
+
+  @@unique([region, courseName, date])
+  @@index([region, date])
+}
+
+model Race {
+  id          String   @id @default(cuid())
+  externalId  String?  @unique
+  meetingId   String
+  meeting     Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  raceNumber  Int
+  name        String
+  distance    String?
+  raceClass   String?
+  purse       String?
+  status      String   @default("NS")
+  startTime   DateTime?
+  surface     String?
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+  runners     Runner[]
+  bets        Bet[]
+
+  @@index([status, startTime])
+  @@index([meetingId])
+}
+
+model Runner {
+  id           String   @id @default(cuid())
+  externalId   String?
+  raceId       String
+  race         Race     @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  number       Int
+  horseName    String
+  jockeyName   String?
+  trainerName  String?
+  draw         Int?
+  form         String?
+  weight       String?
+  age          Int?
+  winOdds      Float
+  placeOdds    Float
+  morningLine  Float?
+  finishPos    Int?
+  scratched    Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+  bets         Bet[]
+
+  @@unique([raceId, number])
+  @@index([raceId])
+}
+
+model Bet {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  raceId       String
+  race         Race     @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  runnerId     String
+  runner       Runner   @relation(fields: [runnerId], references: [id], onDelete: Cascade)
+  market       String
+  stake        Float
+  odds         Float
+  potentialWin Float
+  status       String   @default("PENDING")
+  payout       Float    @default(0)
+  createdAt    DateTime @default(now())
+  settledAt    DateTime?
+
+  @@index([userId, createdAt])
+  @@index([raceId, status])
+}
+
+model NewsArticle {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  excerpt     String
+  body        String
+  region      String
+  coverHint   String?
+  publishedAt DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([publishedAt])
+  @@index([region])
+}
+
+model SyncState {
+  id        String   @id @default("global")
+  lastSync  DateTime?
+  lastError String?
+  source    String?
+  updatedAt DateTime @updatedAt
+}
