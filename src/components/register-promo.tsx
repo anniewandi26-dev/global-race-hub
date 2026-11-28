@@ -11,8 +11,8 @@ export const APP_READY_EVENT = "grh:app-ready";
 const DELAY_MS = 10_000;
 
 /**
- * Only after the visitor is on the home page (`/`) with splash + Safari gate
- * gone, wait 10s then show the $100 register offer.
+ * $100 offer: timer starts only after the visitor is on `/` and the splash
+ * is gone — not when the link is first clicked / tunnel loads.
  */
 export function RegisterPromo({
   eyebrow,
@@ -44,16 +44,17 @@ export function RegisterPromo({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [portalEl, setPortalEl] = useState<Element | null>(null);
 
   useEffect(() => {
     setMounted(true);
+    setPortalEl(document.querySelector(".phone-shell") || document.body);
   }, []);
 
   useEffect(() => {
-    if (pathname !== "/") {
-      setOpen(false);
-      return;
-    }
+    setOpen(false);
+
+    if (pathname !== "/") return;
 
     let cancelled = false;
     let delayTimer = 0;
@@ -61,27 +62,26 @@ export function RegisterPromo({
     let armed = false;
 
     const splashUp = () => Boolean(document.querySelector('[data-splash="1"]'));
-    const gateUp = () => Boolean(document.querySelector('[data-safari-gate="1"]'));
-    const homeReady = () => pathname === "/" && !splashUp() && !gateUp();
+
+    /** Home is "entered" once splash is gone on `/`. */
+    const homeEntered = () => !splashUp();
 
     const show = () => {
-      if (cancelled || !homeReady()) return;
+      if (cancelled || pathname !== "/" || splashUp()) return;
       setOpen(true);
     };
 
     const arm = () => {
-      if (cancelled || armed || !homeReady()) return;
+      if (cancelled || armed || !homeEntered()) return;
       armed = true;
       delayTimer = window.setTimeout(show, DELAY_MS);
     };
 
     const tryArm = () => {
-      if (homeReady()) arm();
+      if (homeEntered()) arm();
     };
 
-    const onReady = () => tryArm();
-    window.addEventListener(APP_READY_EVENT, onReady);
-
+    window.addEventListener(APP_READY_EVENT, tryArm);
     tryArm();
     pollTimer = window.setInterval(() => {
       if (cancelled || armed) {
@@ -89,17 +89,17 @@ export function RegisterPromo({
         return;
       }
       tryArm();
-    }, 250);
+    }, 200);
 
     return () => {
       cancelled = true;
       window.clearTimeout(delayTimer);
       window.clearInterval(pollTimer);
-      window.removeEventListener(APP_READY_EVENT, onReady);
+      window.removeEventListener(APP_READY_EVENT, tryArm);
     };
   }, [pathname]);
 
-  if (!mounted || !open || pathname !== "/") return null;
+  if (!mounted || !open || pathname !== "/" || !portalEl) return null;
 
   const steps = [step1, step2, step3];
 
@@ -110,10 +110,10 @@ export function RegisterPromo({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center px-3"
+      className="absolute inset-0 z-[10060] flex items-center justify-center px-3"
       style={{
-        paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))",
-        paddingBottom: "max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 4.25rem))",
+        paddingTop: `max(0.75rem, env(safe-area-inset-top, 0px))`,
+        paddingBottom: `max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 4.25rem))`,
       }}
       role="dialog"
       aria-modal="true"
@@ -204,6 +204,6 @@ export function RegisterPromo({
         </div>
       </div>
     </div>,
-    document.body,
+    portalEl,
   );
 }

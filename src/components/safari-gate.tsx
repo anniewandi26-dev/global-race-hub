@@ -9,10 +9,15 @@ import { isSafariBrowser, tryOpenInSafari } from "@/lib/safari";
 const SAFARI_OK_KEY = "grh_safari_ok";
 const BG_SRC = "/racing/safari-gate-bg.gif";
 
-export function SafariGate({ cta }: { cta: string }) {
+export function SafariGate({ cta: initialCta }: { cta: string }) {
   const [mounted, setMounted] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [portalEl, setPortalEl] = useState<Element | null>(null);
+  const [cta, setCta] = useState(initialCta);
+
+  useEffect(() => {
+    setCta(initialCta);
+  }, [initialCta]);
 
   useEffect(() => {
     setMounted(true);
@@ -30,6 +35,29 @@ export function SafariGate({ cta }: { cta: string }) {
 
     tryOpenInSafari();
     setBlocked(true);
+
+    // Keep CTA in sync with live IP / Auto locale (same pipeline as the rest of the site).
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/geo", {
+          cache: "no-store",
+          credentials: "same-origin",
+        });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as {
+          labels?: { "safari.cta"?: string };
+        };
+        const live = data.labels?.["safari.cta"]?.trim();
+        if (live) setCta(live);
+      } catch {
+        /* keep SSR CTA */
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (!mounted || !blocked || !portalEl) return null;

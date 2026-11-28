@@ -1,7 +1,15 @@
 import { NextResponse } from "next/server";
 import { cookies, headers } from "next/headers";
-import { LANG_COOKIE, LANG_MANUAL_COOKIE, LOCALE_META, isLocale } from "@/i18n/config";
+import {
+  DEFAULT_LOCALE,
+  LANG_COOKIE,
+  LANG_MANUAL_COOKIE,
+  LOCALE_META,
+  isLocale,
+  type Locale,
+} from "@/i18n/config";
 import { localeFromCountry } from "@/i18n/geo";
+import { getMessages } from "@/i18n/messages/overlays";
 import { CURRENCY_COOKIE, CURRENCY_MANUAL_COOKIE, isCurrencyCode } from "@/lib/currency";
 import { currencyFromCountry, regionFromCountry } from "@/lib/geo-preferences";
 import { isRegionCode } from "@/lib/regions";
@@ -15,11 +23,13 @@ export async function GET() {
     (jar.get(LANG_MANUAL_COOKIE)?.value === "1" ? "manual" : "unknown");
   const manual = source === "manual";
   const headerLocale = hdrs.get("x-posttime-locale");
-  const locale =
+  const cookieLocale = jar.get(LANG_COOKIE)?.value;
+  const locale: Locale =
+    (manual && isLocale(cookieLocale) && cookieLocale) ||
     (isLocale(headerLocale) && headerLocale) ||
     (country ? localeFromCountry(country) : null) ||
-    jar.get(LANG_COOKIE)?.value ||
-    null;
+    (isLocale(cookieLocale) && cookieLocale) ||
+    DEFAULT_LOCALE;
 
   const headerRegion = hdrs.get("x-posttime-region");
   const homeRegion =
@@ -34,6 +44,8 @@ export async function GET() {
       ? jar.get(CURRENCY_COOKIE)!.value
       : currencyFromCountry(country));
 
+  const messages = getMessages(locale);
+
   return NextResponse.json({
     country,
     homeRegion,
@@ -41,8 +53,11 @@ export async function GET() {
     currencyManual,
     source,
     locale,
-    localeName: locale && isLocale(locale) ? LOCALE_META[locale].native : null,
+    localeName: LOCALE_META[locale].native,
     manual,
+    labels: {
+      "safari.cta": messages["safari.cta"],
+    },
     tip: manual
       ? "Manual language is on. Choose Auto in the Language menu to follow IP again."
       : "Auto mode: language, ads, feeds, and currency follow IP country.",

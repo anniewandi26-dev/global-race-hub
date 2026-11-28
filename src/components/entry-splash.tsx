@@ -38,11 +38,12 @@ export function EntrySplash({
     setMounted(true);
     try {
       if (sessionStorage.getItem(STORAGE_KEY) === "1") {
-        signalAppReady();
+        // Defer so RegisterPromo can attach its listener first.
+        window.setTimeout(() => signalAppReady(), 0);
         return;
       }
     } catch {
-      signalAppReady();
+      window.setTimeout(() => signalAppReady(), 0);
       return;
     }
 
