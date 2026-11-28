@@ -33,8 +33,8 @@ export function CurrencySwitcher({
         aria-label="Currency"
         className={
           compact
-            ? "w-full rounded-full border border-line bg-white px-3 py-2 text-sm font-medium text-ink outline-none focus:border-turf disabled:opacity-60"
-            : "max-w-[5.75rem] rounded-full border border-line bg-white px-2 py-1 text-xs font-medium text-ink outline-none focus:border-turf disabled:opacity-60 sm:max-w-[9rem]"
+            ? "w-full rounded-full border border-line bg-panel px-3 py-2 text-sm font-medium text-ink outline-none focus:border-turf disabled:opacity-60"
+            : "max-w-[5.75rem] rounded-full border border-line bg-panel px-2 py-1 text-xs font-medium text-ink outline-none focus:border-turf disabled:opacity-60 sm:max-w-[9rem]"
         }
         onChange={(e) => {
           const next = e.target.value;

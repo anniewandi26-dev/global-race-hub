@@ -35,19 +35,19 @@ export default async function JockeyProfilePage({
         <div className="flex flex-wrap gap-3">
           <Link
             href="/jockeys"
-            className="rounded-full border border-line bg-white px-4 py-2 text-sm text-ink hover:border-turf/40"
+            className="rounded-full border border-line bg-panel px-4 py-2 text-sm text-ink hover:border-turf/40"
           >
             ← {t("jockeys.back")}
           </Link>
           <Link
             href={`/jockeys?region=${jockey.region}`}
-            className="rounded-full bg-turf px-4 py-2 text-sm font-medium text-white hover:bg-turf-mid"
+            className="rounded-full bg-turf-mid px-4 py-2 text-sm font-medium text-white hover:bg-turf-mid"
           >
             {t("jockeys.titleRegion", { region: regionLabel(jockey.region) })}
           </Link>
           <Link
             href={`/races?region=${jockey.region}`}
-            className="rounded-full border border-line bg-white px-4 py-2 text-sm text-ink hover:border-turf/40"
+            className="rounded-full border border-line bg-panel px-4 py-2 text-sm text-ink hover:border-turf/40"
           >
             {t("region.viewCards", { region: regionLabel(jockey.region) })}
           </Link>
@@ -62,7 +62,7 @@ export default async function JockeyProfilePage({
                 { label: t("jockeys.winRate"), value: jockey.winRate },
                 { label: t("jockeys.rank"), value: `#${jockey.rank}` },
               ].map((stat) => (
-                <div key={stat.label} className="rounded-2xl border border-line bg-white p-4">
+                <div key={stat.label} className="rounded-2xl border border-line bg-panel p-4">
                   <p className="text-xs uppercase tracking-wide text-ink-muted">{stat.label}</p>
                   <p className="mt-2 font-display text-3xl text-turf">{stat.value}</p>
                 </div>
@@ -77,7 +77,7 @@ export default async function JockeyProfilePage({
           </article>
 
           <aside className="space-y-6">
-            <div className="overflow-hidden rounded-2xl border border-line bg-white">
+            <div className="overflow-hidden rounded-2xl border border-line bg-panel">
               <RacePhoto
                 image={portrait}
                 alt={jockey.name}
@@ -110,7 +110,7 @@ export default async function JockeyProfilePage({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-line bg-white p-5">
+            <div className="rounded-2xl border border-line bg-panel p-5">
               <h3 className="font-display text-xl text-turf">
                 {t("jockeys.moreInRegion", { region: regionLabel(jockey.region) })}
               </h3>

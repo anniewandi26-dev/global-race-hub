@@ -81,7 +81,7 @@ export default async function RacesPage({
 
         <div className="mt-10 space-y-8">
           {meetings.length === 0 && (
-            <p className="rounded-2xl border border-dashed border-line bg-white p-8 text-ink-muted">
+            <p className="rounded-2xl border border-dashed border-line bg-panel p-8 text-ink-muted">
               {t("races.empty")}
             </p>
           )}
@@ -93,7 +93,7 @@ export default async function RacesPage({
             return (
               <section
                 key={meeting.id}
-                className="overflow-hidden rounded-2xl border border-line bg-white"
+                className="overflow-hidden rounded-2xl border border-line bg-panel"
               >
                 <div className="grid md:grid-cols-[240px_1fr]">
                   <RacePhoto

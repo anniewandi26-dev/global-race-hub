@@ -47,7 +47,7 @@ export default async function NewsPage() {
               <Link
                 key={article.id}
                 href={`/news/${article.slug}`}
-                className="overflow-hidden rounded-2xl border border-line bg-white transition hover:border-turf/30 hover:shadow-lg hover:shadow-turf/5"
+                className="overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-turf/30 hover:shadow-lg hover:shadow-turf/5"
               >
                 <RacePhoto image={image} alt={image.alt} className="aspect-[16/9]" sizes="520px" />
                 <div className="p-6">

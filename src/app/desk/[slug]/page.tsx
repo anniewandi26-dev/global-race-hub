@@ -38,19 +38,19 @@ export default async function DeskArticlePage({
         <div className="flex flex-wrap gap-3">
           <Link
             href="/desk"
-            className="rounded-full border border-line bg-white px-4 py-2 text-sm text-ink hover:border-turf/40"
+            className="rounded-full border border-line bg-panel px-4 py-2 text-sm text-ink hover:border-turf/40"
           >
             ← {t("desk.back")}
           </Link>
           <Link
             href={`/desk?region=${piece.region}`}
-            className="rounded-full bg-turf px-4 py-2 text-sm font-medium text-white hover:bg-turf-mid"
+            className="rounded-full bg-turf-mid px-4 py-2 text-sm font-medium text-white hover:bg-turf-mid"
           >
             {t("desk.regionDesk", { region: regionLabel(piece.region) })}
           </Link>
           <Link
             href="/calendar"
-            className="rounded-full border border-line bg-white px-4 py-2 text-sm text-ink hover:border-turf/40"
+            className="rounded-full border border-line bg-panel px-4 py-2 text-sm text-ink hover:border-turf/40"
           >
             {t("nav.calendar")}
           </Link>
@@ -66,7 +66,7 @@ export default async function DeskArticlePage({
               {bullets.map((b) => (
                 <li
                   key={b}
-                  className="flex gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-[17px] leading-7 text-ink"
+                  className="flex gap-3 rounded-2xl border border-line bg-panel px-4 py-3 text-[17px] leading-7 text-ink"
                 >
                   <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-gold" />
                   <span>{b}</span>
@@ -81,7 +81,7 @@ export default async function DeskArticlePage({
           </article>
 
           <aside className="space-y-6">
-            <div className="rounded-2xl border border-line bg-white p-5">
+            <div className="rounded-2xl border border-line bg-panel p-5">
               <h3 className="font-display text-xl text-turf">{t("desk.related")}</h3>
               <ul className="mt-4 space-y-4">
                 {related.map((r) => (
@@ -100,7 +100,7 @@ export default async function DeskArticlePage({
             </div>
             <Link
               href={`/races?region=${piece.region}`}
-              className="block rounded-2xl bg-turf px-5 py-4 text-center text-sm font-medium text-white hover:bg-turf-mid"
+              className="block rounded-2xl bg-turf-mid px-5 py-4 text-center text-sm font-medium text-white hover:bg-turf-mid"
             >
               {t("region.viewCards", { region: regionLabel(piece.region) })}
             </Link>

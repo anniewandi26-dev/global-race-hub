@@ -127,7 +127,7 @@ export default async function RacePage({ params }: { params: Promise<{ id: strin
               }))}
             />
           ) : (
-            <aside className="rounded-2xl border border-line bg-white p-5">
+            <aside className="rounded-2xl border border-line bg-panel p-5">
               <RacePhoto image={hero} alt={hero.alt} className="mb-4 aspect-[16/10] rounded-xl" sizes="360px" />
               <h2 className="font-display text-xl text-turf">{t("race.marketClosed")}</h2>
               <p className="mt-2 text-sm text-ink-muted">

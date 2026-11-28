@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { WalletCashier } from "@/components/wallet-cashier";
 import { getLocaleContext } from "@/i18n/get-locale";
 import type { MessageKey } from "@/i18n/messages/en";
@@ -43,13 +42,15 @@ export default async function DepositPage() {
     getDisplayCurrency(),
     getLocaleContext(),
   ]);
-  if (!session?.user?.id) redirect("/login?next=/deposit");
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { balance: true },
-  });
-  if (!user) redirect("/login?next=/deposit");
+  let balance = 0;
+  if (session?.user?.id) {
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { balance: true },
+    });
+    balance = user?.balance ?? 0;
+  }
 
   const cashierLabels = Object.fromEntries(
     CASHIER_KEYS.map((key) => [key, t(key)]),
@@ -67,14 +68,14 @@ export default async function DepositPage() {
         </div>
         <Link
           href="/betting"
-          className="shrink-0 rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold text-turf"
+          className="shrink-0 rounded-full border border-line bg-panel px-3 py-2 text-xs font-semibold text-turf"
         >
           {t("deposit.toBet")}
         </Link>
       </div>
 
       <WalletCashier
-        balanceUsd={user.balance}
+        balanceUsd={balance}
         currency={currency}
         labels={cashierLabels}
       />

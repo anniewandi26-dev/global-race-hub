@@ -94,10 +94,10 @@ export function BetSlip({
   }
 
   return (
-    <aside className="sticky top-24 rounded-2xl border border-line bg-white p-5 shadow-[0_12px_40px_rgba(15,61,46,0.06)]">
+    <aside className="sticky top-24 rounded-2xl border border-line bg-panel p-5 shadow-[0_12px_40px_rgba(15,61,46,0.06)]">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-xl text-turf">{labels.title}</h2>
-        <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-ink">
+        <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide   text-ink-deep">
           {labels.virtual}
         </span>
       </div>
@@ -163,7 +163,7 @@ export function BetSlip({
         type="button"
         disabled={pending || !runner}
         onClick={submit}
-        className="mt-5 w-full rounded-full bg-turf py-3 text-sm font-semibold text-white transition hover:bg-turf-mid disabled:opacity-60"
+        className="mt-5 w-full rounded-full bg-turf-mid py-3 text-sm font-semibold text-white transition hover:bg-turf-mid disabled:opacity-60"
       >
         {pending ? labels.placing : signedIn ? labels.confirm : labels.signIn}
       </button>

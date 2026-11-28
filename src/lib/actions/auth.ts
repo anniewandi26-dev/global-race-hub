@@ -25,7 +25,8 @@ export async function registerUser(formData: FormData) {
       email,
       name: name || email.split("@")[0],
       passwordHash: await hash(password, 10),
-      balance: 0,
+      // Welcome bonus: free 100 U betting credit on register
+      balance: 100,
     },
   });
 

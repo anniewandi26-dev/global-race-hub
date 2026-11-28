@@ -26,7 +26,7 @@ export function RunnerTable({
   onSelect?: (id: string) => void;
 }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+    <div className="overflow-x-auto rounded-2xl border border-line bg-panel">
       <table className="min-w-full text-left text-sm">
         <thead className="border-b border-line bg-canvas/80 text-xs uppercase tracking-wide text-ink-muted">
           <tr>
@@ -66,7 +66,7 @@ export function RunnerTable({
                 <td className="px-4 py-3">{runner.draw ?? "—"}</td>
                 <td className="px-4 py-3 font-mono text-xs">{runner.form ?? "—"}</td>
                 <td className="px-4 py-3">
-                  <span className="odds-flash inline-block rounded-md bg-gold/15 px-2 py-1 font-semibold text-ink">
+                  <span className="odds-flash inline-block rounded-md bg-gold/15 px-2 py-1 font-semibold   text-ink-deep">
                     {formatOdds(runner.winOdds)}
                   </span>
                 </td>

@@ -47,7 +47,7 @@ export default async function TrainersPage({
             href="/trainers"
             className={clsx(
               "rounded-full border px-3 py-1.5 text-sm",
-              !region ? "border-turf bg-turf text-white" : "border-line bg-white text-ink",
+              !region ? "border-turf bg-turf-mid text-white" : "border-line bg-panel text-ink",
             )}
           >
             {t("trainers.all")}
@@ -59,8 +59,8 @@ export default async function TrainersPage({
               className={clsx(
                 "rounded-full border px-3 py-1.5 text-sm",
                 region === r.code
-                  ? "border-turf bg-turf text-white"
-                  : "border-line bg-white text-ink hover:border-turf/40",
+                  ? "border-turf bg-turf-mid text-white"
+                  : "border-line bg-panel text-ink hover:border-turf/40",
               )}
             >
               {r.flag} {r.label}
@@ -86,7 +86,7 @@ export default async function TrainersPage({
                 </Link>
               </div>
 
-              <div className="overflow-hidden rounded-2xl border border-line bg-white">
+              <div className="overflow-hidden rounded-2xl border border-line bg-panel">
                 <div className="grid grid-cols-[48px_1.2fr_0.8fr_0.6fr_0.6fr] gap-2 border-b border-line bg-canvas px-4 py-3 text-xs uppercase tracking-wide text-ink-muted sm:grid-cols-[56px_1.4fr_1fr_0.7fr_0.7fr_0.8fr]">
                   <span>{t("trainers.rank")}</span>
                   <span>{t("trainers.trainer")}</span>

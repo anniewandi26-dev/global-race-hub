@@ -41,14 +41,14 @@ export function LoginForm({ labels }: { labels: Labels }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-line bg-white p-6">
+    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-line bg-panel p-6">
       <label className="block text-sm">
         <span className="text-ink-muted">{labels.email}</span>
         <input
           name="email"
           type="email"
           required
-          defaultValue="demo@posttime.race"
+          autoComplete="email"
           className="mt-1 w-full rounded-lg border border-line bg-canvas px-3 py-2.5 outline-none focus:border-turf"
         />
       </label>
@@ -58,7 +58,7 @@ export function LoginForm({ labels }: { labels: Labels }) {
           name="password"
           type="password"
           required
-          defaultValue="posttime123"
+          autoComplete="current-password"
           className="mt-1 w-full rounded-lg border border-line bg-canvas px-3 py-2.5 outline-none focus:border-turf"
         />
       </label>
@@ -66,7 +66,7 @@ export function LoginForm({ labels }: { labels: Labels }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-full bg-turf py-3 text-sm font-semibold text-white hover:bg-turf-mid disabled:opacity-60"
+        className="w-full rounded-full bg-turf-mid py-3 text-sm font-semibold text-white hover:bg-turf-mid disabled:opacity-60"
       >
         {pending ? labels.signing : labels.submit}
       </button>

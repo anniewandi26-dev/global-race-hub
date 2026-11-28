@@ -26,7 +26,7 @@ export default async function RegisterPage({
         className="min-h-[240px] md:min-h-full"
         sizes="50vw"
       />
-      <div className="flex flex-col justify-center bg-white px-6 py-12 sm:px-10">
+      <div className="flex flex-col justify-center bg-panel px-6 py-12 sm:px-10">
         <p className="text-xs uppercase tracking-[0.25em] text-gold">{t("register.join")}</p>
         <h1 className="mt-2 font-display text-4xl text-turf">{t("register.title")}</h1>
         <p className="mt-2 text-sm text-ink-muted">{t("register.subtitle")}</p>
@@ -62,7 +62,7 @@ export default async function RegisterPage({
           </label>
           <button
             type="submit"
-            className="w-full rounded-full bg-turf py-3 text-sm font-semibold text-white hover:bg-turf-mid"
+            className="w-full rounded-full bg-turf-mid py-3 text-sm font-semibold text-white hover:bg-turf-mid"
           >
             {t("register.submit")}
           </button>

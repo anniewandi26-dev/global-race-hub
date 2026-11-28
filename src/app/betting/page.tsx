@@ -13,7 +13,7 @@ const BettingBoard = nextDynamic(
     import("@/components/betting/betting-board").then((m) => m.BettingBoard),
   {
     loading: () => (
-      <div className="animate-pulse space-y-4 rounded-2xl border border-line bg-white p-8">
+      <div className="animate-pulse space-y-4 rounded-2xl border border-line bg-panel p-8">
         <div className="h-16 rounded-xl bg-canvas" />
         <div className="grid gap-4 xl:grid-cols-3">
           <div className="h-64 rounded-xl bg-canvas" />

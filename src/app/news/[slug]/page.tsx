@@ -18,7 +18,7 @@ export default async function NewsArticlePage({
 
   return (
     <article>
-      <div className="relative isolate min-h-[46vh] overflow-hidden bg-turf-deep text-canvas">
+      <div className="relative isolate min-h-[46vh] overflow-hidden bg-turf-deep text-foam">
         <RacePhoto image={image} priority className="absolute inset-0" sizes="100vw" />
         <div className="absolute inset-0 bg-gradient-to-t from-turf-deep via-turf-deep/55 to-turf-deep/25" />
         <div className="relative mx-auto flex min-h-[46vh] max-w-3xl flex-col justify-end px-4 pb-10 pt-24 sm:px-6">
@@ -29,7 +29,7 @@ export default async function NewsArticlePage({
             {regionLabel(article.region)}
           </p>
           <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">{article.title}</h1>
-          <p className="mt-4 text-sm text-canvas/75">
+          <p className="mt-4 text-sm text-foam/75">
             {new Date(article.publishedAt).toLocaleString("en-GB", {
               dateStyle: "medium",
               timeStyle: "short",

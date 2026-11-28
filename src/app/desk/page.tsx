@@ -56,7 +56,7 @@ export default async function DeskPage({
             href={kindHref(undefined)}
             className={clsx(
               "rounded-full border px-3 py-1.5 text-sm",
-              !kind ? "border-turf bg-turf text-white" : "border-line bg-white text-ink",
+              !kind ? "border-turf bg-turf-mid text-white" : "border-line bg-panel text-ink",
             )}
           >
             {t("desk.allKinds")}
@@ -66,8 +66,8 @@ export default async function DeskPage({
             className={clsx(
               "rounded-full border px-3 py-1.5 text-sm",
               kind === "preview"
-                ? "border-turf bg-turf text-white"
-                : "border-line bg-white text-ink hover:border-turf/40",
+                ? "border-turf bg-turf-mid text-white"
+                : "border-line bg-panel text-ink hover:border-turf/40",
             )}
           >
             {t("desk.preview")}
@@ -77,8 +77,8 @@ export default async function DeskPage({
             className={clsx(
               "rounded-full border px-3 py-1.5 text-sm",
               kind === "recap"
-                ? "border-turf bg-turf text-white"
-                : "border-line bg-white text-ink hover:border-turf/40",
+                ? "border-turf bg-turf-mid text-white"
+                : "border-line bg-panel text-ink hover:border-turf/40",
             )}
           >
             {t("desk.recap")}
@@ -90,7 +90,7 @@ export default async function DeskPage({
             href={kind ? `/desk?kind=${kind}` : "/desk"}
             className={clsx(
               "rounded-full border px-3 py-1.5 text-sm",
-              !region ? "border-silk bg-silk text-white" : "border-line bg-white text-ink",
+              !region ? "border-silk bg-silk text-white" : "border-line bg-panel text-ink",
             )}
           >
             {t("desk.allRegions")}
@@ -107,7 +107,7 @@ export default async function DeskPage({
                   "rounded-full border px-3 py-1.5 text-sm",
                   region === r.code
                     ? "border-silk bg-silk text-white"
-                    : "border-line bg-white text-ink hover:border-silk/40",
+                    : "border-line bg-panel text-ink hover:border-silk/40",
                 )}
               >
                 {r.flag} {r.label}
@@ -126,7 +126,7 @@ export default async function DeskPage({
               <Link
                 key={piece.slug}
                 href={`/desk/${piece.slug}`}
-                className="group overflow-hidden rounded-2xl border border-line bg-white transition hover:border-turf/30 hover:shadow-lg hover:shadow-turf/5"
+                className="group overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-turf/30 hover:shadow-lg hover:shadow-turf/5"
               >
                 <RacePhoto image={image} alt={image.alt} className="aspect-[16/10]" sizes="420px" />
                 <div className="border-t-2 border-gold p-5">

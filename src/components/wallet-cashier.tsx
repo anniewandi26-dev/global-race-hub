@@ -128,7 +128,7 @@ export function WalletCashier({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-line bg-white px-4 py-4">
+      <div className="rounded-2xl border border-line bg-panel px-4 py-4">
         <p className="text-[11px] uppercase tracking-wide text-ink-muted">
           {labels["account.balance"]}
         </p>
@@ -142,7 +142,7 @@ export function WalletCashier({
         <p className="mt-1 text-xs text-ink-muted">{labels["account.uOnly"]}</p>
       </div>
 
-      <div className="flex rounded-full border border-line bg-white p-1">
+      <div className="flex rounded-full border border-line bg-panel p-1">
         {(["deposit", "withdraw"] as Mode[]).map((m) => (
           <button
             key={m}
@@ -154,7 +154,7 @@ export function WalletCashier({
             }}
             className={clsx(
               "flex-1 rounded-full px-3 py-2.5 text-sm font-semibold transition",
-              mode === m ? "bg-turf text-white" : "text-ink-muted hover:text-ink",
+              mode === m ? "bg-turf-mid text-white" : "text-ink-muted hover:text-ink",
             )}
           >
             {m === "deposit" ? labels["account.deposit"] : labels["account.withdraw"]}
@@ -179,7 +179,7 @@ export function WalletCashier({
                 "rounded-full border px-3 py-1.5 text-xs font-semibold tabular-nums",
                 Number(amountU) === u
                   ? "border-turf bg-turf/5 text-turf"
-                  : "border-line bg-white text-ink",
+                  : "border-line bg-panel text-ink",
               )}
             >
               {u} U
@@ -192,12 +192,12 @@ export function WalletCashier({
           step="1"
           value={amountU}
           onChange={(e) => setAmountU(e.target.value)}
-          className="mt-3 w-full rounded-xl border border-line bg-white px-4 py-3 text-lg font-semibold tabular-nums text-ink outline-none focus:border-turf"
+          className="mt-3 w-full rounded-xl border border-line bg-panel px-4 py-3 text-lg font-semibold tabular-nums text-ink outline-none focus:border-turf"
         />
       </div>
 
       {mode === "deposit" ? (
-        <div className="space-y-3 rounded-2xl border border-line bg-white p-4">
+        <div className="space-y-3 rounded-2xl border border-line bg-panel p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             {labels["account.cryptoAddress"]} · USDT (U)
           </p>
@@ -213,7 +213,7 @@ export function WalletCashier({
                 <button
                   type="button"
                   onClick={() => void copyAddress(item.id, item.address)}
-                  className="shrink-0 rounded-xl bg-turf px-3 text-xs font-semibold text-white"
+                  className="shrink-0 rounded-xl bg-turf-mid px-3 text-xs font-semibold text-white"
                 >
                   {copiedId === item.id
                     ? labels["account.cryptoCopied"]
@@ -225,7 +225,7 @@ export function WalletCashier({
           <p className="text-xs text-ink-muted">{labels["account.cryptoSend"]}</p>
         </div>
       ) : (
-        <label className="block rounded-2xl border border-line bg-white p-4 text-xs text-ink-muted">
+        <label className="block rounded-2xl border border-line bg-panel p-4 text-xs text-ink-muted">
           {labels["account.walletAddress"]} · USDT (U)
           <input
             value={walletAddr}
@@ -242,7 +242,7 @@ export function WalletCashier({
           <button
             type="button"
             onClick={() => setChatOpen(true)}
-            className="w-full rounded-full bg-turf px-4 py-2.5 text-sm font-semibold text-white hover:bg-turf-mid"
+            className="w-full rounded-full bg-turf-mid px-4 py-2.5 text-sm font-semibold text-white hover:bg-turf-mid"
           >
             {labels["support.button"]}
           </button>
@@ -258,7 +258,7 @@ export function WalletCashier({
         type="button"
         disabled={pending || busy}
         onClick={submit}
-        className="w-full rounded-full bg-turf px-4 py-3.5 text-sm font-semibold text-white hover:bg-turf-mid disabled:opacity-60"
+        className="w-full rounded-full bg-turf-mid px-4 py-3.5 text-sm font-semibold text-white hover:bg-turf-mid disabled:opacity-60"
       >
         {busy || pending
           ? labels["account.processing"]

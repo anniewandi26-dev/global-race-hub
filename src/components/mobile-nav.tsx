@@ -45,14 +45,18 @@ export function MobileNav({
 
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const shell = document.querySelector(".phone-shell-scroll") as HTMLElement | null;
+    const prevShell = shell?.style.overflow ?? "";
+    if (shell) shell.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
+      if (shell) {
+        if (prevShell) shell.style.overflow = prevShell;
+        else shell.style.removeProperty("overflow");
+      }
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -70,12 +74,17 @@ export function MobileNav({
     setOpen(false);
   }
 
+  const portalRoot =
+    (typeof document !== "undefined" &&
+      (document.querySelector(".phone-shell") as HTMLElement | null)) ||
+    (typeof document !== "undefined" ? document.body : null);
+
   const drawer =
-    open && mounted
+    open && mounted && portalRoot
       ? createPortal(
           <div
             id={panelId}
-            className="fixed inset-0 z-[200]"
+            className="absolute inset-0 z-[200]"
             role="dialog"
             aria-modal="true"
             aria-label={menuLabel}
@@ -94,7 +103,7 @@ export function MobileNav({
               }}
             />
             <div
-              className="absolute right-0 top-0 flex h-full w-[min(20rem,92vw)] flex-col bg-canvas shadow-2xl"
+              className="absolute right-0 top-0 flex h-full w-[min(18rem,88%)] flex-col bg-canvas shadow-2xl"
               onPointerDown={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between border-b border-line px-4 py-4">
@@ -102,7 +111,7 @@ export function MobileNav({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-line bg-white text-ink"
+                  className="inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-line bg-panel text-ink"
                   aria-label={closeLabel}
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -153,7 +162,7 @@ export function MobileNav({
                   <Link
                     href={accountHref}
                     onClick={() => setOpen(false)}
-                    className="block rounded-full bg-turf px-4 py-3.5 text-center text-sm font-semibold text-white touch-manipulation"
+                    className="block rounded-full bg-turf-mid px-4 py-3.5 text-center text-sm font-semibold text-white touch-manipulation"
                   >
                     {accountLabel}
                   </Link>
@@ -161,7 +170,7 @@ export function MobileNav({
                   <Link
                     href={authHref}
                     onClick={() => setOpen(false)}
-                    className="block rounded-full bg-turf px-4 py-3.5 text-center text-sm font-semibold text-white touch-manipulation"
+                    className="block rounded-full bg-turf-mid px-4 py-3.5 text-center text-sm font-semibold text-white touch-manipulation"
                   >
                     {authLabel}
                   </Link>
@@ -169,7 +178,7 @@ export function MobileNav({
               </div>
             </div>
           </div>,
-          document.body,
+          portalRoot,
         )
       : null;
 
@@ -192,7 +201,7 @@ export function MobileNav({
           }
           openMenu(e);
         }}
-        className="relative z-[90] inline-flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-full border border-line bg-white text-turf shadow-sm active:bg-turf/10"
+        className="relative z-[90] inline-flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-full border border-line bg-panel text-turf shadow-sm active:bg-turf/10"
       >
         <span className="sr-only">{menuLabel}</span>
         {open ? (

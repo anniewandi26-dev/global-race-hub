@@ -2,11 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { BRAND_NAME } from "@/lib/brand";
+import { useRouter } from "next/navigation";
+import { signOut } from "next-auth/react";
+import { APP_READY_EVENT } from "@/components/register-promo";
 
 const DURATION_MS = 10_000;
 const STORAGE_KEY = "grh_splash_done";
 const COVER_SRC = "/racing/cover-splash-hd.gif";
+
+function signalAppReady() {
+  try {
+    window.dispatchEvent(new Event(APP_READY_EVENT));
+  } catch {
+    /* ignore */
+  }
+}
 
 export function EntrySplash({
   startLabel,
@@ -17,6 +27,7 @@ export function EntrySplash({
   loadingLabel: string;
   enterLabel: string;
 }) {
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [running, setRunning] = useState(false);
@@ -26,20 +37,52 @@ export function EntrySplash({
   useEffect(() => {
     setMounted(true);
     try {
-      if (sessionStorage.getItem(STORAGE_KEY) === "1") return;
+      if (sessionStorage.getItem(STORAGE_KEY) === "1") {
+        signalAppReady();
+        return;
+      }
     } catch {
-      /* private mode */
+      signalAppReady();
+      return;
     }
+
+    // Fresh entry — previous visitor gone: balances → 0, logged out
+    (async () => {
+      try {
+        await fetch("/api/demo-reset", { method: "POST", cache: "no-store" });
+      } catch {
+        /* ignore */
+      }
+      try {
+        await signOut({ redirect: false });
+      } catch {
+        /* ignore */
+      }
+      router.refresh();
+    })();
+
     setVisible(true);
-  }, []);
+  }, [router]);
 
   useEffect(() => {
-    if (!visible) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prevOverflow;
+    const shell = document.querySelector(".phone-shell-scroll") as HTMLElement | null;
+    const unlock = () => {
+      if (shell) {
+        shell.style.removeProperty("overflow");
+        shell.style.removeProperty("touch-action");
+      }
     };
+
+    if (!visible) {
+      unlock();
+      return;
+    }
+
+    if (shell) {
+      shell.style.overflow = "hidden";
+      shell.style.touchAction = "none";
+    }
+    return unlock;
   }, [visible]);
 
   useEffect(() => {
@@ -47,6 +90,7 @@ export function EntrySplash({
 
     const started = performance.now();
     let raf = 0;
+    let leaveTimer = 0;
     const tick = (now: number) => {
       const p = Math.min(100, ((now - started) / DURATION_MS) * 100);
       setProgress(p);
@@ -59,13 +103,22 @@ export function EntrySplash({
           /* ignore */
         }
         setLeaving(true);
-        window.setTimeout(() => setVisible(false), 520);
+        const shell = document.querySelector(".phone-shell-scroll") as HTMLElement | null;
+        if (shell) {
+          shell.style.removeProperty("overflow");
+          shell.style.removeProperty("touch-action");
+        }
+        leaveTimer = window.setTimeout(() => {
+          setVisible(false);
+          signalAppReady();
+        }, 420);
       }
     };
     raf = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(raf);
+      if (leaveTimer) window.clearTimeout(leaveTimer);
     };
   }, [visible, running]);
 
@@ -75,73 +128,95 @@ export function EntrySplash({
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-[300] flex items-center justify-center bg-[#142016] transition-opacity duration-500 ${
-        leaving ? "opacity-0" : "opacity-100"
+      className={`absolute inset-0 z-[300] bg-black transition-opacity duration-500 ${
+        leaving ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       role="dialog"
       aria-modal="true"
+      data-splash="1"
       aria-label={running ? loadingLabel : startLabel}
     >
-      <div className="relative h-[100dvh] w-full max-w-[430px] overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.5)]">
-        {/* Race art stretches downward into the former green box */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={COVER_SRC}
-          alt=""
-          width={1080}
-          height={959}
-          decoding="async"
-          fetchPriority="high"
-          className="splash-cover-stretch absolute inset-0 h-full w-full object-cover object-[center_35%]"
-          draggable={false}
-        />
+      <div className="flex h-full w-full flex-col overflow-hidden bg-black">
+        <div className="splash-media-frame">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={COVER_SRC}
+            alt=""
+            width={1080}
+            height={959}
+            decoding="async"
+            fetchPriority="high"
+            className="splash-cover-fit"
+            draggable={false}
+          />
+        </div>
 
-        {/* Soft readability veil only — no solid green slab */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-[radial-gradient(ellipse_at_bottom,rgba(198,167,94,0.22),transparent_72%)]" />
-
-        {/* Brand + CTA sit on the stretched area */}
-        <div className="splash-panel-in absolute inset-x-0 bottom-0 z-[1] px-4 pb-[max(1.1rem,env(safe-area-inset-bottom))] pt-4">
-          <div className="rounded-2xl border border-white/15 bg-black/25 px-4 py-3.5 backdrop-blur-[6px]">
-            <p className="text-center font-display text-[1.2rem] font-semibold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
-              {BRAND_NAME}
-            </p>
-            <p className="mt-1 text-center text-[10px] font-semibold uppercase tracking-[0.3em] text-gold-light">
-              LIVE · BET · WIN
-            </p>
-
-            {!running ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setProgress(0);
-                  setRunning(true);
+        <div className="splash-cta-slot splash-panel-in">
+          {!running ? (
+            <button
+              type="button"
+              onClick={() => {
+                setProgress(0);
+                setRunning(true);
+              }}
+              className="w-full max-w-[22rem] touch-manipulation active:scale-[0.98]"
+              style={{
+                borderRadius: 9999,
+                border: "1px solid rgba(226, 200, 120, 0.55)",
+                padding: "14px 16px",
+                fontSize: 16,
+                fontWeight: 800,
+                letterSpacing: "0.04em",
+                color: "#fff8e7",
+                background:
+                  "linear-gradient(90deg, rgba(154,122,53,0.45) 0%, rgba(198,167,94,0.5) 45%, rgba(226,200,120,0.48) 100%)",
+                boxShadow: "0 6px 18px rgba(0,0,0,0.25)",
+                backdropFilter: "blur(8px)",
+                WebkitBackdropFilter: "blur(8px)",
+              }}
+            >
+              {startLabel}
+            </button>
+          ) : (
+            <div className="w-full max-w-[22rem]">
+              <div
+                className="relative overflow-hidden rounded-full"
+                style={{
+                  border: "1px solid rgba(198,167,94,0.4)",
+                  background: "rgba(0,0,0,0.35)",
+                  backdropFilter: "blur(8px)",
+                  WebkitBackdropFilter: "blur(8px)",
                 }}
-                className="mt-3.5 w-full rounded-full bg-gradient-to-r from-[#9a7a35] via-gold to-[#e2c878] px-4 py-3 text-sm font-bold tracking-wide text-[#1a120a] shadow-[0_8px_24px_rgba(198,167,94,0.4)] transition hover:brightness-110 active:scale-[0.98] touch-manipulation"
               >
-                {startLabel}
-              </button>
-            ) : (
-              <>
-                <div className="relative mt-3.5 overflow-hidden rounded-full border border-gold/30 bg-black/45">
-                  <div
-                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#9a7a35] via-gold to-[#e2c878] transition-[width] duration-100 ease-linear"
-                    style={{ width: `${progress}%` }}
-                  />
-                  <div className="relative flex items-center justify-between gap-2 px-4 py-2.5">
-                    <span className="text-xs font-semibold text-white">{loadingLabel}</span>
-                    <span className="font-display text-lg tabular-nums text-white">{pct}%</span>
-                  </div>
+                <div
+                  className="absolute inset-y-0 left-0 transition-[width] duration-100 ease-linear"
+                  style={{
+                    width: `${progress}%`,
+                    background:
+                      "linear-gradient(90deg, rgba(154,122,53,0.7), rgba(198,167,94,0.75), rgba(226,200,120,0.7))",
+                  }}
+                />
+                <div className="relative flex items-center justify-between gap-2 px-4 py-3">
+                  <span className="text-sm font-semibold" style={{ color: "#fff" }}>
+                    {loadingLabel}
+                  </span>
+                  <span className="font-display text-lg tabular-nums" style={{ color: "#fff" }}>
+                    {pct}%
+                  </span>
                 </div>
-                {pct >= 100 ? (
-                  <p className="mt-2 text-center text-[11px] text-gold-light/90">{enterLabel}</p>
-                ) : null}
-              </>
-            )}
-          </div>
+              </div>
+              {pct >= 100 ? (
+                <p className="mt-2 text-center text-xs" style={{ color: "#e2c878" }}>
+                  {enterLabel}
+                </p>
+              ) : null}
+            </div>
+          )}
         </div>
       </div>
     </div>,
-    document.body,
+    (typeof document !== "undefined" &&
+      document.querySelector(".phone-shell")) ||
+      document.body,
   );
 }

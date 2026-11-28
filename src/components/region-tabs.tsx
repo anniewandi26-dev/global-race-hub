@@ -22,8 +22,8 @@ export function RegionTabs({
         className={clsx(
           "rounded-full border px-3 py-1.5 text-sm transition",
           !active
-            ? "border-turf bg-turf text-white"
-            : "border-line bg-white text-ink hover:border-turf/40",
+            ? "border-turf bg-turf-mid text-white"
+            : "border-line bg-panel text-ink hover:border-turf/40",
         )}
       >
         {allLabel}
@@ -35,8 +35,8 @@ export function RegionTabs({
           className={clsx(
             "rounded-full border px-3 py-1.5 text-sm transition",
             active === region.code
-              ? "border-turf bg-turf text-white"
-              : "border-line bg-white text-ink hover:border-turf/40",
+              ? "border-turf bg-turf-mid text-white"
+              : "border-line bg-panel text-ink hover:border-turf/40",
           )}
         >
           {region.flag} {region.label}
@@ -45,7 +45,7 @@ export function RegionTabs({
       {active && guideLabel && (
         <Link
           href={`/regions/${active}`}
-          className="rounded-full border border-gold/50 bg-gold/15 px-3 py-1.5 text-sm font-medium text-ink hover:bg-gold/25"
+          className="rounded-full border border-gold/50 bg-gold/15 px-3 py-1.5 text-sm font-medium   text-ink-deep hover:bg-gold/25"
         >
           {guideLabel}
         </Link>

@@ -85,7 +85,7 @@ export default async function AccountPage() {
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
           <div className="space-y-4">
-            <div className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+            <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
               <p className="text-xs uppercase tracking-wide text-ink-muted">
                 {t("account.balance")}
               </p>
@@ -99,7 +99,7 @@ export default async function AccountPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+            <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
               <p className="text-xs uppercase tracking-wide text-ink-muted">
                 {t("account.currencySettings")}
               </p>
@@ -133,7 +133,7 @@ export default async function AccountPage() {
         <h2 className="mt-12 font-display text-2xl text-turf">
           {t("account.recentBets")}
         </h2>
-        <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
+        <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-panel">
           {user.bets.length === 0 ? (
             <p className="p-6 text-ink-muted">
               {t("account.noBets")}{" "}
@@ -194,7 +194,7 @@ export default async function AccountPage() {
                             ? "bg-turf/10 text-turf"
                             : bet.status === "LOST"
                               ? "bg-silk/10 text-silk"
-                              : "bg-gold/20 text-ink"
+                              : "bg-gold/20   text-ink-deep"
                         }`}
                       >
                         {bet.status}

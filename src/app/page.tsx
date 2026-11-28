@@ -9,7 +9,6 @@ import {
   heroAdsForHome,
   imageForMeeting,
   imageForNews,
-  imageForRegion,
   localizeImage,
 } from "@/lib/racing-images";
 import { jockeysByRegion } from "@/lib/jockeys";
@@ -38,7 +37,7 @@ export default async function HomePage() {
     orderBy: [{ date: "asc" }, { courseName: "asc" }],
     take: 10,
   });
-  const meetings = preferHomeRegion(rawMeetings, homeRegion).slice(0, 5);
+  const meetings = preferHomeRegion(rawMeetings, homeRegion).slice(0, 4);
 
   const rawNews = await prisma.newsArticle.findMany({
     orderBy: { publishedAt: "desc" },
@@ -46,135 +45,73 @@ export default async function HomePage() {
   });
   const news = preferHomeRegion(rawNews, homeRegion).slice(0, 3);
 
-  const sync = await prisma.syncState.findUnique({ where: { id: "global" } });
-  // IP home region leads; 10 distinct photos rotate every 3s.
   const heroSlides = heroAdsForHome(homeRegion).map((img) => localizeImage(img, t));
   const deskNotes = latestDesk(2, homeRegion);
-  const calendarPreview = meetings;
 
   return (
-    <div>
-      <section className="relative isolate min-h-[88vh] overflow-hidden bg-turf-deep text-canvas">
+    <div className="pb-2">
+      {/* Mobile hero */}
+      <section className="relative isolate min-h-[58vh] overflow-hidden bg-turf-deep text-foam">
         <HeroCarousel slides={heroSlides} />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-turf-deep/90 via-turf-deep/55 to-turf-deep/40" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-turf-deep/80 via-transparent to-turf-deep/30" />
-        <div className="relative mx-auto flex min-h-[88vh] max-w-6xl flex-col justify-end px-4 pb-16 pt-28 sm:px-6 sm:pb-20">
-          <p className="animate-fade-up text-xs uppercase tracking-[0.35em] text-gold-light">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-turf-deep via-turf-deep/45 to-turf-deep/25" />
+        <div className="relative flex min-h-[58vh] flex-col justify-end px-4 pb-8 pt-16">
+          <p className="text-[10px] uppercase tracking-[0.28em] text-gold-light">
             {t("home.regionsLine")}
           </p>
-          <h1 className="animate-fade-up-delay mt-4 max-w-3xl font-display text-4xl font-semibold leading-[0.95] tracking-tight sm:text-6xl md:text-7xl">
+          <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[0.95] tracking-tight">
             {BRAND_NAME}
           </h1>
-          <p className="animate-fade-up-delay-2 mt-5 max-w-xl text-lg text-canvas/85 sm:text-xl">
+          <p className="mt-2 max-w-[20rem] text-sm leading-snug text-foam/85">
             {t("home.tagline")}
           </p>
-          <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/races"
-              className="rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink hover:bg-gold-light"
-            >
-              {t("home.ctaCards")}
-            </Link>
-            <Link
-              href="/calendar"
-              className="rounded-full border border-canvas/40 px-6 py-3 text-sm font-semibold text-canvas hover:bg-white/10"
-            >
-              {t("nav.calendar")}
-            </Link>
+          <div className="mt-5 flex gap-2">
             <Link
               href="/betting"
-              className="rounded-full border border-canvas/40 px-6 py-3 text-sm font-semibold text-canvas hover:bg-white/10"
+              className="flex-1 rounded-full bg-gold px-4 py-2.5 text-center text-sm font-semibold  text-ink-deep"
             >
               {t("home.ctaBet")}
+            </Link>
+            <Link
+              href="/deposit"
+              className="flex-1 rounded-full border border-foam/40 px-4 py-2.5 text-center text-sm font-semibold text-foam"
+            >
+              {t("nav.deposit")}
             </Link>
           </div>
         </div>
       </section>
 
       <div className="home-track-bg">
-      <section className="border-b border-line/70">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-3xl text-turf">{t("home.calendar")}</h2>
-              <p className="mt-2 text-ink-muted">{t("calendar.subtitle")}</p>
-            </div>
-            <Link href="/calendar" className="text-sm font-medium text-silk hover:underline">
-              {t("home.calendarCta")}
+        {/* Regions — horizontal chips */}
+        <section className="border-b border-line/70 px-4 py-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-display text-xl text-turf">{t("home.upcoming")}</h2>
+            <Link href="/races" className="text-xs font-semibold text-silk">
+              {t("home.viewAll")}
             </Link>
           </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mobile-keep-flex -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {regions.map((region) => {
-              const next = calendarPreview.find((m) => m.region === region.code);
+              const count = meetings.filter((m) => m.region === region.code).length;
               return (
                 <Link
                   key={region.code}
-                  href={`/calendar`}
-                  className="home-panel rounded-2xl border border-line/80 p-4 transition hover:-translate-y-0.5 hover:border-turf/30 hover:shadow-lg hover:shadow-turf/5"
+                  href={`/regions/${region.code}`}
+                  className="home-panel w-[7.5rem] shrink-0 rounded-2xl border border-line/80 p-3"
                 >
-                    <p className="font-display text-lg text-turf">
-                      {region.flag} {region.label}
-                    </p>
-                    {next ? (
-                      <>
-                        <p className="mt-2 text-sm font-medium text-ink">{next.courseName}</p>
-                        <p className="mt-1 text-xs text-ink-muted">{next.date}</p>
-                      </>
-                    ) : (
-                      <p className="mt-2 text-sm text-ink-muted">{t("calendar.empty")}</p>
-                    )}
+                  <p className="text-lg leading-none">{region.flag}</p>
+                  <p className="mt-1 truncate text-sm font-semibold text-turf">{region.label}</p>
+                  <p className="mt-1 text-[10px] uppercase tracking-wide text-gold">
+                    {count} {t("home.meetingMany")}
+                  </p>
                 </Link>
               );
             })}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-3xl text-turf drop-shadow-sm">{t("home.upcoming")}</h2>
-            <p className="mt-2 text-ink-muted">
-              {t("home.liveSync")}
-              {sync?.lastSync
-                ? ` · ${t("home.updated")} ${new Date(sync.lastSync).toLocaleString()}`
-                : ` · ${t("home.seeding")}`}
-            </p>
-          </div>
-          <Link href="/races" className="text-sm font-medium text-silk hover:underline">
-            {t("home.viewAll")}
-          </Link>
-        </div>
-
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {regions.map((region) => {
-            const count = meetings.filter((m) => m.region === region.code).length;
-            const image = localizeImage(imageForRegion(region.code), t);
-            return (
-              <Link
-                key={region.code}
-                href={`/regions/${region.code}`}
-                className="home-panel group overflow-hidden rounded-2xl border border-line/80 transition hover:-translate-y-0.5 hover:border-turf/30 hover:shadow-lg hover:shadow-turf/5"
-              >
-                <RacePhoto image={image} alt={image.alt} className="aspect-[4/3]" sizes="220px" />
-                <div className="p-4">
-                  <p className="font-display text-xl text-turf">
-                    {region.flag} {region.label}
-                  </p>
-                  <p className="mt-1 text-sm text-ink-muted">{region.courseHint}</p>
-                  <p className="mt-3 text-xs uppercase tracking-wide text-gold">
-                    {count} {count === 1 ? t("home.meetingOne") : t("home.meetingMany")}
-                  </p>
-                  <p className="mt-2 text-sm font-medium text-silk group-hover:underline">
-                    {t("home.readGuide")}
-                  </p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
+        {/* Meetings list */}
+        <section className="space-y-3 px-4 py-5">
           {meetings.map((meeting) => {
             const image = localizeImage(
               imageForMeeting(meeting.courseName, meeting.region),
@@ -183,97 +120,75 @@ export default async function HomePage() {
             return (
               <div
                 key={meeting.id}
-                className="home-panel overflow-hidden rounded-2xl border border-line/80 sm:flex"
+                className="home-panel overflow-hidden rounded-2xl border border-line/80"
               >
-                <RacePhoto
-                  image={image}
-                  alt={image.alt}
-                  className="aspect-[16/10] sm:aspect-auto sm:w-44 sm:shrink-0"
-                  sizes="280px"
-                />
-                <div className="flex flex-1 flex-col justify-between gap-3 p-5">
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-ink-muted">
-                      {regionLabel(meeting.region)} · {meeting.date}
-                    </p>
-                    <p className="font-display text-xl text-turf">{meeting.courseName}</p>
-                    <p className="mt-1 text-sm text-ink-muted">
-                      {meeting.races[0]
-                        ? `R1 ${meeting.races[0].name} · ${formatRaceTime(meeting.races[0].startTime)}`
-                        : t("home.cardLoading")}
-                    </p>
-                  </div>
-                  {meeting.races[0] && (
+                <RacePhoto image={image} alt={image.alt} className="aspect-[16/9]" sizes="400px" />
+                <div className="p-3.5">
+                  <p className="text-[10px] uppercase tracking-wide text-ink-muted">
+                    {regionLabel(meeting.region)} · {meeting.date}
+                  </p>
+                  <p className="mt-0.5 font-display text-lg text-turf">{meeting.courseName}</p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    {meeting.races[0]
+                      ? `R1 ${meeting.races[0].name} · ${formatRaceTime(meeting.races[0].startTime)}`
+                      : t("home.cardLoading")}
+                  </p>
+                  {meeting.races[0] ? (
                     <Link
                       href={`/race/${meeting.races[0].id}`}
-                      className="w-fit rounded-full bg-turf px-4 py-2 text-center text-sm font-medium text-white hover:bg-turf-mid"
+                      className="mt-3 inline-flex rounded-full bg-turf-mid px-3.5 py-2 text-xs font-semibold text-white"
                     >
                       {t("home.openRace1")}
                     </Link>
-                  )}
+                  ) : null}
                 </div>
               </div>
             );
           })}
-        </div>
-      </section>
+        </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-3xl text-turf">{t("home.deskTitle")}</h2>
-            <p className="mt-2 text-ink-muted">{t("desk.subtitle")}</p>
+        {/* Desk */}
+        <section className="border-t border-line/70 px-4 py-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-display text-xl text-turf">{t("home.deskTitle")}</h2>
+            <Link href="/desk" className="text-xs font-semibold text-silk">
+              {t("home.deskCta")}
+            </Link>
           </div>
-          <Link href="/desk" className="text-sm font-medium text-silk hover:underline">
-            {t("home.deskCta")}
-          </Link>
-        </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {deskNotes.map((piece) => (
+          <div className="space-y-3">
+            {deskNotes.map((piece) => (
               <Link
                 key={piece.slug}
                 href={`/desk/${piece.slug}`}
-                className="home-panel rounded-2xl border border-line/80 p-5 transition hover:border-turf/30 hover:shadow-lg hover:shadow-turf/5"
+                className="home-panel block rounded-2xl border border-line/80 p-3.5"
               >
-                  <p className="text-xs uppercase tracking-wide text-ink-muted">
-                    {regionLabel(piece.region)} ·{" "}
-                    {piece.kind === "preview" ? t("desk.preview") : t("desk.recap")}
-                  </p>
-                  <p className="mt-1 font-display text-xl text-turf">
-                    {deskText(piece.title, locale)}
-                  </p>
-                  <p className="mt-2 text-sm text-ink-muted">
-                    {deskText(piece.excerpt, locale)}
-                  </p>
+                <p className="text-[10px] uppercase tracking-wide text-ink-muted">
+                  {regionLabel(piece.region)} ·{" "}
+                  {piece.kind === "preview" ? t("desk.preview") : t("desk.recap")}
+                </p>
+                <p className="mt-1 font-display text-base text-turf">
+                  {deskText(piece.title, locale)}
+                </p>
+                <p className="mt-1 line-clamp-2 text-xs text-ink-muted">
+                  {deskText(piece.excerpt, locale)}
+                </p>
               </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="relative border-y border-line/70">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/racing/action-2.jpg"
-            alt=""
-            className="h-full w-full object-cover opacity-35"
-          />
-          <div className="absolute inset-0 bg-canvas/75" />
-        </div>
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-3xl text-turf">{t("jockeys.title")}</h2>
-              <p className="mt-2 text-ink-muted">{t("jockeys.subtitle")}</p>
-            </div>
-            <Link href="/jockeys" className="text-sm font-medium text-silk hover:underline">
-              {t("nav.jockeys")} →
-            </Link>
+            ))}
           </div>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        </section>
+
+        {/* Jockeys / trainers strip */}
+        <section className="relative border-y border-line/70 px-4 py-5">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/racing/action-2.jpg" alt="" className="h-full w-full object-cover opacity-30" />
+            <div className="absolute inset-0 bg-canvas/80" />
+          </div>
+          <h2 className="font-display text-xl text-turf">{t("jockeys.title")}</h2>
+          <div className="mobile-keep-flex mt-3 flex gap-2 overflow-x-auto pb-1">
             {regions.map((region) => {
               const top = jockeysByRegion(region.code)[0];
               if (!top) return null;
@@ -281,30 +196,20 @@ export default async function HomePage() {
                 <Link
                   key={region.code}
                   href={`/jockeys/${top.slug}`}
-                  className="home-panel rounded-2xl border border-line/80 p-4 transition hover:border-turf/30 hover:bg-white"
+                  className="home-panel w-[9.5rem] shrink-0 rounded-2xl border border-line/80 p-3"
                 >
-                  <p className="text-xs uppercase tracking-wide text-gold">
+                  <p className="text-[10px] uppercase tracking-wide text-gold">
                     {region.label} · #{top.rank}
                   </p>
-                  <p className="mt-1 font-display text-xl text-turf">{top.name}</p>
-                  <p className="mt-1 text-sm text-ink-muted">
-                    {top.winRate} · {top.wins} {t("jockeys.wins").toLowerCase()}
-                  </p>
+                  <p className="mt-1 font-display text-base text-turf">{top.name}</p>
+                  <p className="mt-1 text-[11px] text-ink-muted">{top.winRate}</p>
                 </Link>
               );
             })}
           </div>
 
-          <div className="mt-14 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-3xl text-turf">{t("home.trainersTitle")}</h2>
-              <p className="mt-2 text-ink-muted">{t("trainers.subtitle")}</p>
-            </div>
-            <Link href="/trainers" className="text-sm font-medium text-silk hover:underline">
-              {t("home.trainersCta")}
-            </Link>
-          </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <h2 className="mt-6 font-display text-xl text-turf">{t("home.trainersTitle")}</h2>
+          <div className="mobile-keep-flex mt-3 flex gap-2 overflow-x-auto pb-1">
             {regions.map((region) => {
               const top = trainersByRegion(region.code)[0];
               if (!top) return null;
@@ -312,67 +217,59 @@ export default async function HomePage() {
                 <Link
                   key={region.code}
                   href={`/trainers/${top.slug}`}
-                  className="home-panel rounded-2xl border border-line/80 p-4 transition hover:border-turf/30 hover:bg-white"
+                  className="home-panel w-[9.5rem] shrink-0 rounded-2xl border border-line/80 p-3"
                 >
-                  <p className="text-xs uppercase tracking-wide text-gold">
+                  <p className="text-[10px] uppercase tracking-wide text-gold">
                     {region.label} · #{top.rank}
                   </p>
-                  <p className="mt-1 font-display text-xl text-turf">{top.name}</p>
-                  <p className="mt-1 text-sm text-ink-muted">
-                    {top.winRate} · {top.wins} {t("trainers.wins").toLowerCase()}
-                  </p>
+                  <p className="mt-1 font-display text-base text-turf">{top.name}</p>
+                  <p className="mt-1 text-[11px] text-ink-muted">{top.winRate}</p>
                 </Link>
               );
             })}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="relative border-b border-line/70">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/racing/dubai.jpg"
-            alt=""
-            className="h-full w-full object-cover opacity-30"
-          />
-          <div className="absolute inset-0 bg-canvas/80" />
-        </div>
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="font-display text-3xl text-turf">{t("home.racingDesk")}</h2>
-            <Link href="/news" className="text-sm font-medium text-silk hover:underline">
+        {/* News */}
+        <section className="relative px-4 py-5">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/racing/dubai.jpg" alt="" className="h-full w-full object-cover opacity-25" />
+            <div className="absolute inset-0 bg-canvas/80" />
+          </div>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-display text-xl text-turf">{t("home.racingDesk")}</h2>
+            <Link href="/news" className="text-xs font-semibold text-silk">
               {t("home.allNews")}
             </Link>
           </div>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+          <div className="space-y-3">
             {news.map((article) => {
               const image = localizeImage(imageForNews(article.region, article.coverHint), t);
               return (
                 <Link
                   key={article.id}
                   href={`/news/${article.slug}`}
-                  className="home-panel group overflow-hidden rounded-2xl border border-line/80 transition hover:border-turf/30 hover:shadow-lg hover:shadow-turf/5"
+                  className="home-panel block overflow-hidden rounded-2xl border border-line/80"
                 >
-                  <RacePhoto image={image} alt={image.alt} className="aspect-[16/10]" sizes="360px" />
-                  <div className="border-t-2 border-gold p-4">
-                    <p className="text-xs uppercase tracking-wide text-ink-muted">
+                  <RacePhoto image={image} alt={image.alt} className="aspect-[16/9]" sizes="400px" />
+                  <div className="border-t-2 border-gold p-3.5">
+                    <p className="text-[10px] uppercase tracking-wide text-ink-muted">
                       {regionLabel(article.region)}
                     </p>
-                    <h3 className="mt-2 font-display text-2xl leading-snug text-ink group-hover:text-turf">
+                    <h3 className="mt-1 font-display text-lg leading-snug text-ink">
                       {article.title}
                     </h3>
-                    <p className="mt-3 text-sm text-ink-muted">{article.excerpt}</p>
+                    <p className="mt-1 line-clamp-2 text-xs text-ink-muted">{article.excerpt}</p>
                   </div>
                 </Link>
               );
             })}
           </div>
-        </div>
-      </section>
+        </section>
       </div>
     </div>
   );

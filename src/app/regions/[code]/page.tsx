@@ -63,13 +63,13 @@ export default async function RegionPage({ params }: { params: Promise<{ code: s
         <div className="flex flex-wrap gap-3">
           <Link
             href={`/races?region=${code}`}
-            className="rounded-full bg-turf px-5 py-2.5 text-sm font-semibold text-white hover:bg-turf-mid"
+            className="rounded-full bg-turf-mid px-5 py-2.5 text-sm font-semibold text-white hover:bg-turf-mid"
           >
             {t("region.viewCards", { region: regionLabel(code) })}
           </Link>
           <Link
             href="/races"
-            className="rounded-full border border-line bg-white px-5 py-2.5 text-sm font-medium text-ink hover:border-turf/40"
+            className="rounded-full border border-line bg-panel px-5 py-2.5 text-sm font-medium text-ink hover:border-turf/40"
           >
             {t("region.allRegions")}
           </Link>
@@ -99,7 +99,7 @@ export default async function RegionPage({ params }: { params: Promise<{ code: s
           </article>
 
           <aside className="space-y-6">
-            <div className="rounded-2xl border border-line bg-white p-5">
+            <div className="rounded-2xl border border-line bg-panel p-5">
               <h3 className="font-display text-xl text-turf">{t("region.keyTracks")}</h3>
               <ul className="mt-3 space-y-2 text-sm text-ink">
                 {article.tracks.map((track) => (
@@ -109,7 +109,7 @@ export default async function RegionPage({ params }: { params: Promise<{ code: s
                 ))}
               </ul>
             </div>
-            <div className="rounded-2xl border border-line bg-white p-5">
+            <div className="rounded-2xl border border-line bg-panel p-5">
               <h3 className="font-display text-xl text-turf">{t("region.highlights")}</h3>
               <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-ink-muted">
                 {article.highlights.map((item) => (
@@ -135,7 +135,7 @@ export default async function RegionPage({ params }: { params: Promise<{ code: s
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {meetings.length === 0 && (
-              <p className="rounded-2xl border border-dashed border-line bg-white p-6 text-ink-muted">
+              <p className="rounded-2xl border border-dashed border-line bg-panel p-6 text-ink-muted">
                 {t("region.noMeetings")}
               </p>
             )}
@@ -147,7 +147,7 @@ export default async function RegionPage({ params }: { params: Promise<{ code: s
               return (
                 <div
                   key={meeting.id}
-                  className="overflow-hidden rounded-2xl border border-line bg-white sm:flex"
+                  className="overflow-hidden rounded-2xl border border-line bg-panel sm:flex"
                 >
                   <RacePhoto
                     image={image}
@@ -172,7 +172,7 @@ export default async function RegionPage({ params }: { params: Promise<{ code: s
                     {meeting.races[0] && (
                       <Link
                         href={`/race/${meeting.races[0].id}`}
-                        className="w-fit rounded-full bg-turf px-4 py-2 text-sm font-medium text-white hover:bg-turf-mid"
+                        className="w-fit rounded-full bg-turf-mid px-4 py-2 text-sm font-medium text-white hover:bg-turf-mid"
                       >
                         {t("home.openRace1")}
                       </Link>

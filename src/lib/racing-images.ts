@@ -63,28 +63,9 @@ export const HERO_ADS: HeroAd[] = [
     altKey: "img.macau",
     region: "macau",
   },
-  {
-    // Use -sm so the tunnel/dev server is not crushed by 1MB originals.
-    src: "/racing/ads/ad-08-sm.jpg",
-    alt: "Jockey in racing silks before the race",
-    altKey: "img.hero",
-    region: "global",
-  },
-  {
-    src: "/racing/ads/ad-09-sm.jpg",
-    alt: "Champion jockey portrait at the track",
-    altKey: "img.hero",
-    region: "global",
-  },
-  {
-    src: "/racing/ads/ad-10.jpg",
-    alt: "Jockey ready under race-day lights",
-    altKey: "img.hero",
-    region: "global",
-  },
 ];
 
-const HERO_SLIDE_COUNT = 10;
+const HERO_SLIDE_COUNT = 7;
 
 /** Lead with home-region track photo, then globals / other regions — always 10 unique frames. */
 export function heroAdsForHome(home: RegionCode | null | undefined): RacingImage[] {

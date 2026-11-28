@@ -63,14 +63,14 @@ export default async function CalendarPage() {
             <Link
               key={r.code}
               href={`/races?region=${r.code}`}
-              className="rounded-full border border-line bg-white px-3 py-1.5 text-sm text-ink hover:border-turf/40"
+              className="rounded-full border border-line bg-panel px-3 py-1.5 text-sm text-ink hover:border-turf/40"
             >
               {r.flag} {r.label}
             </Link>
           ))}
           <Link
             href="/desk"
-            className="rounded-full border border-turf bg-turf px-3 py-1.5 text-sm text-white"
+            className="rounded-full border border-turf bg-turf-mid px-3 py-1.5 text-sm text-white"
           >
             {t("nav.desk")}
           </Link>
@@ -84,7 +84,7 @@ export default async function CalendarPage() {
                 <Link
                   key={p.slug}
                   href={`/desk/${p.slug}`}
-                  className="rounded-2xl border border-line bg-white p-4 transition hover:border-turf/30"
+                  className="rounded-2xl border border-line bg-panel p-4 transition hover:border-turf/30"
                 >
                   <p className="text-xs uppercase tracking-wide text-ink-muted">
                     {regionLabel(p.region)} ·{" "}
@@ -137,7 +137,7 @@ export default async function CalendarPage() {
                     return (
                       <div
                         key={meeting.id}
-                        className="overflow-hidden rounded-2xl border border-line bg-white sm:flex"
+                        className="overflow-hidden rounded-2xl border border-line bg-panel sm:flex"
                       >
                         <RacePhoto
                           image={image}
@@ -174,7 +174,7 @@ export default async function CalendarPage() {
                             {meeting.races[0] && (
                               <Link
                                 href={`/race/${meeting.races[0].id}`}
-                                className="rounded-full bg-turf px-4 py-2 text-sm font-medium text-white hover:bg-turf-mid"
+                                className="rounded-full bg-turf-mid px-4 py-2 text-sm font-medium text-white hover:bg-turf-mid"
                               >
                                 {t("home.openRace1")}
                               </Link>

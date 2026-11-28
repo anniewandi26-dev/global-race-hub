@@ -16,10 +16,9 @@ export default async function LoginPage({
   return (
     <div className="mx-auto grid min-h-[78vh] max-w-5xl items-stretch gap-0 overflow-hidden rounded-none px-0 py-0 md:grid-cols-2 md:rounded-3xl md:border md:border-line md:my-10 md:mx-4 lg:mx-auto">
       <RacePhoto image={HERO_IMAGE} priority className="min-h-[240px] md:min-h-full" sizes="50vw" />
-      <div className="flex flex-col justify-center bg-white px-6 py-12 sm:px-10">
+      <div className="flex flex-col justify-center bg-panel px-6 py-12 sm:px-10">
         <p className="text-xs uppercase tracking-[0.25em] text-gold">{t("login.welcome")}</p>
         <h1 className="mt-2 font-display text-4xl text-turf">{t("login.title")}</h1>
-        <p className="mt-2 text-sm text-ink-muted">{t("login.demo")}</p>
         {params.registered && (
           <p className="mt-4 rounded-lg bg-turf/10 px-3 py-2 text-sm text-turf">
             {t("login.created")}

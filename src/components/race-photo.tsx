@@ -49,7 +49,7 @@ export function PageBanner({
   subtitle?: string;
 }) {
   return (
-    <section className="relative isolate min-h-[42vh] overflow-hidden bg-turf-deep text-canvas sm:min-h-[48vh]">
+    <section className="relative isolate min-h-[42vh] overflow-hidden bg-turf-deep text-foam sm:min-h-[48vh]">
       <RacePhoto
         image={image}
         priority
@@ -63,7 +63,7 @@ export function PageBanner({
         <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">
           {title}
         </h1>
-        {subtitle && <p className="mt-3 max-w-2xl text-canvas/85">{subtitle}</p>}
+        {subtitle && <p className="mt-3 max-w-2xl text-foam/85">{subtitle}</p>}
       </div>
     </section>
   );
