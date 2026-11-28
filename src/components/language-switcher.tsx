@@ -24,12 +24,9 @@ export function LanguageSwitcher({
 }) {
   const [pending, setPending] = useState(false);
   const selectValue = manual ? value : "__auto__";
-  const autoText = `${autoLabel} · ${LOCALE_META[value].native}`;
-  const headerText = manual
-    ? LOCALE_META[value].native
-    : autoLabel.length <= 4
-      ? `${autoLabel} · ${LOCALE_META[value].native}`
-      : LOCALE_META[value].native;
+  const native = LOCALE_META[value].native;
+  // Never show country codes (MY / CN / …) — only language names.
+  const autoOptionLabel = `${autoLabel} · ${native}`;
 
   async function apply(next: string) {
     setPending(true);
@@ -44,12 +41,10 @@ export function LanguageSwitcher({
       if (!res.ok) throw new Error("language switch failed");
 
       const url = new URL(window.location.href);
-      // Drop one-shot ?lang=auto so it cannot override the new manual cookie.
       url.searchParams.delete("lang");
       if (next === "__auto__") {
         url.searchParams.set("lang", "auto");
       }
-      // Bust any stale RSC/html cache on the tunnel.
       url.searchParams.set("_", String(Date.now()));
       window.location.assign(url.toString());
     } catch {
@@ -64,13 +59,14 @@ export function LanguageSwitcher({
           value={selectValue}
           disabled={pending}
           aria-label={label}
-          title={manual ? `${label}: ${LOCALE_META[value].native}` : autoText}
+          title={manual ? `${label}: ${native}` : autoOptionLabel}
           className="w-full appearance-none truncate rounded-full border border-line bg-panel py-1.5 pl-2.5 pr-6 text-[11px] font-semibold text-ink outline-none focus:border-turf disabled:opacity-60"
           onChange={(e) => {
             void apply(e.target.value);
           }}
         >
-          <option value="__auto__">{autoText}</option>
+          {/* Compact chip: show language name only (no country code) */}
+          <option value="__auto__">{native}</option>
           {LOCALES.map((code) => (
             <option key={code} value={code}>
               {LOCALE_META[code].native}
@@ -80,7 +76,6 @@ export function LanguageSwitcher({
         <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-ink-muted">
           ▾
         </span>
-        <span className="sr-only">{headerText}</span>
       </label>
     );
   }
@@ -92,11 +87,7 @@ export function LanguageSwitcher({
         value={selectValue}
         disabled={pending}
         aria-label={label}
-        title={
-          manual
-            ? `${label}: ${LOCALE_META[value].native} (manual)`
-            : autoText
-        }
+        title={manual ? `${label}: ${native} (manual)` : autoOptionLabel}
         className={
           compact
             ? "w-full rounded-full border border-line bg-panel px-3 py-2 text-sm font-medium text-ink outline-none focus:border-turf disabled:opacity-60"
@@ -106,7 +97,7 @@ export function LanguageSwitcher({
           void apply(e.target.value);
         }}
       >
-        <option value="__auto__">{autoText}</option>
+        <option value="__auto__">{autoOptionLabel}</option>
         {LOCALES.map((code) => (
           <option key={code} value={code}>
             {LOCALE_META[code].native}

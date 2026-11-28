@@ -4,7 +4,6 @@ import { EnsureIpLocale } from "@/components/ensure-ip-locale";
 import { EntrySplash } from "@/components/entry-splash";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { PhoneShell } from "@/components/phone-shell";
-import { RegisterPromo } from "@/components/register-promo";
 import { SafariGate } from "@/components/safari-gate";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -75,19 +74,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               startLabel={t("splash.start")}
               loadingLabel={t("splash.loading")}
               enterLabel={t("splash.enter")}
-            />
-            <RegisterPromo
-              eyebrow={t("promo.eyebrow")}
-              title={t("promo.title")}
-              amountLabel={t("promo.amount")}
-              amountHint={t("promo.amountHint")}
-              body={t("promo.body")}
-              step1={t("promo.step1")}
-              step2={t("promo.step2")}
-              step3={t("promo.step3")}
-              cta={t("promo.cta")}
-              later={t("promo.later")}
-              closeLabel={t("promo.close")}
             />
             <SiteHeader />
             <div className="phone-shell-scroll">

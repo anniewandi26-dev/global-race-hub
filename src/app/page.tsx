@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { RacePhoto } from "@/components/race-photo";
+import { RegisterPromo } from "@/components/register-promo";
 import { getLocaleContext } from "@/i18n/get-locale";
 import { BRAND_NAME } from "@/lib/brand";
 import { formatRaceTime } from "@/lib/format";
@@ -18,7 +19,8 @@ import { preferHomeRegion, regionsForHome } from "@/lib/geo-preferences";
 import { regionLabel } from "@/lib/regions";
 import { prisma } from "@/lib/prisma";
 
-export const revalidate = 60;
+/** Always dynamic — needs live Postgres (Vercel / Neon). Avoids empty SSG at build. */
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   await ensureRacingData();
@@ -50,6 +52,19 @@ export default async function HomePage() {
 
   return (
     <div className="pb-2">
+      <RegisterPromo
+        eyebrow={t("promo.eyebrow")}
+        title={t("promo.title")}
+        amountLabel={t("promo.amount")}
+        amountHint={t("promo.amountHint")}
+        body={t("promo.body")}
+        step1={t("promo.step1")}
+        step2={t("promo.step2")}
+        step3={t("promo.step3")}
+        cta={t("promo.cta")}
+        later={t("promo.later")}
+        closeLabel={t("promo.close")}
+      />
       {/* Mobile hero */}
       <section className="relative isolate min-h-[58vh] overflow-hidden bg-turf-deep text-foam">
         <HeroCarousel slides={heroSlides} />

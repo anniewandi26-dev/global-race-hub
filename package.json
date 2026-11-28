@@ -10,9 +10,14 @@
     "start": "next start --hostname 0.0.0.0 --port 3000",
     "start:fast": "npm run build && npm run start",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
-    "postinstall": "prisma generate"
+    "db:studio": "prisma studio",
+    "postinstall": "prisma generate",
+    "check:assets": "node scripts/check-public-assets.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.5.0",

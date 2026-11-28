@@ -13,8 +13,7 @@ export async function SiteHeader() {
     getDisplayCurrency(),
     getLocaleContext(),
   ]);
-  const { t, locale, manual, country } = localeCtx;
-  const autoLabelShort = country ? country : t("common.languageAuto");
+  const { t, locale, manual } = localeCtx;
 
   const navItems = [
     { href: "/races", label: t("nav.cards"), accent: true },
@@ -49,7 +48,7 @@ export async function SiteHeader() {
             value={locale}
             manual={manual}
             label={t("nav.language")}
-            autoLabel={autoLabelShort}
+            autoLabel={t("common.languageAuto")}
             header
           />
           {session?.user && balanceCompact ? (

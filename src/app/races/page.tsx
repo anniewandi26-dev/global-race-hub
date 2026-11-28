@@ -16,7 +16,7 @@ import { isRegionCode, regionLabel } from "@/lib/regions";
 import { prisma } from "@/lib/prisma";
 import type { MessageKey } from "@/i18n/messages/en";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function RacesPage({
   searchParams,

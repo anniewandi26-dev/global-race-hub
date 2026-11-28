@@ -22,6 +22,7 @@
 
 html {
   height: 100%;
+  height: -webkit-fill-available;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -30,6 +31,8 @@ html {
 
 body {
   height: 100%;
+  min-height: 100%;
+  min-height: -webkit-fill-available;
   margin: 0;
   overflow: hidden; /* scroll lives inside .phone-shell-scroll */
   background: #050807;
@@ -37,6 +40,14 @@ body {
   font-family: var(--font-sans);
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+/* Safari iOS: ≥16px inputs avoid auto-zoom on focus */
+input,
+select,
+textarea {
+  font-size: 16px;
 }
 
 /* iPhone 17 Pro Max canvas — 440 × 956 pt (Safari-first) */
@@ -44,6 +55,7 @@ body {
   display: flex;
   height: 100%;
   min-height: 100%;
+  min-height: -webkit-fill-available;
   min-height: 100dvh;
   justify-content: center;
   background:
@@ -56,6 +68,7 @@ body {
   display: flex;
   width: min(100vw, var(--device-width, 440px));
   height: 100%;
+  height: -webkit-fill-available;
   height: 100dvh;
   flex-direction: column;
   overflow: hidden;
@@ -63,6 +76,9 @@ body {
     linear-gradient(180deg, #0e1814 0%, var(--color-canvas) 32%, #0a100e 100%);
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
+  /* Safari: isolate compositing for sticky overlays / GIF backgrounds */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 /* Desktop preview frame only — never cap height on real phones */

@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { BRAND_NAME } from "@/lib/brand";
 import { DEVICE } from "@/lib/device";
-import { isSafariBrowser, tryOpenInSafari } from "@/lib/safari";
+import {
+  isAppleTouchDevice,
+  isSafariBrowser,
+  safariPrimaryHref,
+  tryOpenInSafari,
+} from "@/lib/safari";
 
 const SAFARI_OK_KEY = "grh_safari_ok";
 const BG_SRC = "/racing/safari-gate-bg.gif";
@@ -14,6 +19,7 @@ export function SafariGate({ cta: initialCta }: { cta: string }) {
   const [blocked, setBlocked] = useState(false);
   const [portalEl, setPortalEl] = useState<Element | null>(null);
   const [cta, setCta] = useState(initialCta);
+  const [openHref, setOpenHref] = useState("#");
 
   useEffect(() => {
     setCta(initialCta);
@@ -22,6 +28,7 @@ export function SafariGate({ cta: initialCta }: { cta: string }) {
   useEffect(() => {
     setMounted(true);
     setPortalEl(document.querySelector(".phone-shell") || document.body);
+    setOpenHref(safariPrimaryHref() || window.location.href);
 
     if (isSafariBrowser()) {
       try {
@@ -33,10 +40,13 @@ export function SafariGate({ cta: initialCta }: { cta: string }) {
       return;
     }
 
-    tryOpenInSafari();
+    // Auto hand-off only on iPhone / iPad — never break desktop tabs with x-safari-*.
+    if (isAppleTouchDevice()) {
+      tryOpenInSafari();
+    }
+
     setBlocked(true);
 
-    // Keep CTA in sync with live IP / Auto locale (same pipeline as the rest of the site).
     let cancelled = false;
     (async () => {
       try {
@@ -74,6 +84,8 @@ export function SafariGate({ cta: initialCta }: { cta: string }) {
         paddingBottom: `max(1.25rem, ${DEVICE.safeBottom}px, env(safe-area-inset-bottom, 0px))`,
         paddingLeft: 12,
         paddingRight: 12,
+        WebkitUserSelect: "none",
+        userSelect: "none",
       }}
       role="alertdialog"
       aria-modal="true"
@@ -92,6 +104,7 @@ export function SafariGate({ cta: initialCta }: { cta: string }) {
           style={{
             objectFit: "cover",
             objectPosition: "center 35%",
+            WebkitTouchCallout: "none",
           }}
           draggable={false}
         />
@@ -136,22 +149,30 @@ export function SafariGate({ cta: initialCta }: { cta: string }) {
         </div>
 
         <div className="px-4 pb-4 pt-3">
-          <button
-            type="button"
-            onClick={() => tryOpenInSafari()}
-            className="w-full rounded-full px-3 py-3 text-center text-sm font-extrabold tracking-wide active:scale-[0.98]"
+          <a
+            href={openHref}
+            onClick={(e) => {
+              // Prefer scheme hand-off on iOS; keep <a> for long-press / fallback.
+              if (isAppleTouchDevice()) {
+                e.preventDefault();
+                tryOpenInSafari();
+              }
+            }}
+            className="block w-full rounded-full px-3 py-3 text-center text-sm font-extrabold tracking-wide active:scale-[0.98]"
             style={{
               color: "#e8fbff",
+              textDecoration: "none",
               background:
                 "linear-gradient(90deg, rgba(40,160,220,0.35) 0%, rgba(80,220,200,0.4) 50%, rgba(120,230,255,0.38) 100%)",
               border: "1px solid rgba(140, 230, 255, 0.55)",
               boxShadow: "0 6px 18px rgba(40, 180, 255, 0.25)",
               backdropFilter: "blur(10px)",
               WebkitBackdropFilter: "blur(10px)",
+              WebkitTapHighlightColor: "transparent",
             }}
           >
             {cta}
-          </button>
+          </a>
         </div>
       </div>
     </div>,

@@ -2,8 +2,10 @@ generator client {
   provider = "prisma-client-js"
 }
 
+/// Production: PostgreSQL (Neon / Supabase / Vercel Postgres).
+/// Set DATABASE_URL in the host env — never commit secrets.
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -17,6 +19,7 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   bets         Bet[]
+  ledger       WalletLedger[]
 }
 
 model Meeting {
@@ -36,20 +39,20 @@ model Meeting {
 }
 
 model Race {
-  id          String   @id @default(cuid())
-  externalId  String?  @unique
+  id          String    @id @default(cuid())
+  externalId  String?   @unique
   meetingId   String
-  meeting     Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  meeting     Meeting   @relation(fields: [meetingId], references: [id], onDelete: Cascade)
   raceNumber  Int
   name        String
   distance    String?
   raceClass   String?
   purse       String?
-  status      String   @default("NS")
+  status      String    @default("NS")
   startTime   DateTime?
   surface     String?
-  updatedAt   DateTime @updatedAt
-  createdAt   DateTime @default(now())
+  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime  @default(now())
   runners     Runner[]
   bets        Bet[]
 
@@ -58,50 +61,64 @@ model Race {
 }
 
 model Runner {
-  id           String   @id @default(cuid())
-  externalId   String?
-  raceId       String
-  race         Race     @relation(fields: [raceId], references: [id], onDelete: Cascade)
-  number       Int
-  horseName    String
-  jockeyName   String?
-  trainerName  String?
-  draw         Int?
-  form         String?
-  weight       String?
-  age          Int?
-  winOdds      Float
-  placeOdds    Float
-  morningLine  Float?
-  finishPos    Int?
-  scratched    Boolean  @default(false)
-  updatedAt    DateTime @updatedAt
-  createdAt    DateTime @default(now())
-  bets         Bet[]
+  id          String   @id @default(cuid())
+  externalId  String?
+  raceId      String
+  race        Race     @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  number      Int
+  horseName   String
+  jockeyName  String?
+  trainerName String?
+  draw        Int?
+  form        String?
+  weight      String?
+  age         Int?
+  winOdds     Float
+  placeOdds   Float
+  morningLine Float?
+  finishPos   Int?
+  scratched   Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+  bets        Bet[]
 
   @@unique([raceId, number])
   @@index([raceId])
 }
 
 model Bet {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   raceId       String
-  race         Race     @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  race         Race      @relation(fields: [raceId], references: [id], onDelete: Cascade)
   runnerId     String
-  runner       Runner   @relation(fields: [runnerId], references: [id], onDelete: Cascade)
+  runner       Runner    @relation(fields: [runnerId], references: [id], onDelete: Cascade)
   market       String
   stake        Float
   odds         Float
   potentialWin Float
-  status       String   @default("PENDING")
-  payout       Float    @default(0)
-  createdAt    DateTime @default(now())
+  status       String    @default("PENDING")
+  payout       Float     @default(0)
+  createdAt    DateTime  @default(now())
   settledAt    DateTime?
 
   @@index([userId, createdAt])
   @@index([raceId, status])
+}
+
+/// Deposit / withdraw ledger for persistent account history (production).
+model WalletLedger {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  amount    Float
+  balanceAfter Float
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model NewsArticle {
@@ -120,9 +137,9 @@ model NewsArticle {
 }
 
 model SyncState {
-  id        String   @id @default("global")
+  id        String    @id @default("global")
   lastSync  DateTime?
   lastError String?
   source    String?
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime  @updatedAt
 }

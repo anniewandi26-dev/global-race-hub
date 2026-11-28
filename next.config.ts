@@ -3,10 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
+  // Dev tunnels only — production uses your real domain on Vercel (no tunnel needed).
   allowedDevOrigins: [
     "127.0.0.1",
     "localhost",
-    "10.217.227.143",
     "*.trycloudflare.com",
     "*.loca.lt",
   ],

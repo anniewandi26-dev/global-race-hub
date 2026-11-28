@@ -7,7 +7,7 @@ import { HERO_IMAGE, imageForNews, imageForRegion, localizeImage } from "@/lib/r
 import { regionLabel } from "@/lib/regions";
 import { prisma } from "@/lib/prisma";
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
 
 async function ensureNews() {
   const count = await prisma.newsArticle.count();

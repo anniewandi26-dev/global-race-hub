@@ -9,7 +9,7 @@ import { regionLabel, type RegionCode } from "@/lib/regions";
 import { prisma } from "@/lib/prisma";
 import { deskByFilter, deskText } from "@/lib/desk";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function CalendarPage() {
   await ensureRacingData();

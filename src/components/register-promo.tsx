@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { BRAND_NAME } from "@/lib/brand";
 
 /** Fired by EntrySplash when the visitor is inside the real site. */
@@ -10,24 +10,7 @@ export const APP_READY_EVENT = "grh:app-ready";
 
 const DELAY_MS = 10_000;
 
-/**
- * $100 offer: timer starts only after the visitor is on `/` and the splash
- * is gone — not when the link is first clicked / tunnel loads.
- */
-export function RegisterPromo({
-  eyebrow,
-  title,
-  amountLabel,
-  amountHint,
-  body,
-  step1,
-  step2,
-  step3,
-  cta,
-  later,
-  closeLabel,
-}: {
-  signedIn?: boolean;
+type PromoProps = {
   eyebrow: string;
   title: string;
   amountLabel: string;
@@ -39,23 +22,22 @@ export function RegisterPromo({
   cta: string;
   later: string;
   closeLabel: string;
-}) {
+};
+
+/**
+ * Mount ONLY on the home page. Starts a 10s timer after splash is gone,
+ * then shows the $100 register offer.
+ */
+export function RegisterPromo(props: PromoProps) {
   const router = useRouter();
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [portalEl, setPortalEl] = useState<Element | null>(null);
 
   useEffect(() => {
     setMounted(true);
-    setPortalEl(document.querySelector(".phone-shell") || document.body);
   }, []);
 
   useEffect(() => {
-    setOpen(false);
-
-    if (pathname !== "/") return;
-
     let cancelled = false;
     let delayTimer = 0;
     let pollTimer = 0;
@@ -63,44 +45,58 @@ export function RegisterPromo({
 
     const splashUp = () => Boolean(document.querySelector('[data-splash="1"]'));
 
-    /** Home is "entered" once splash is gone on `/`. */
-    const homeEntered = () => !splashUp();
-
     const show = () => {
-      if (cancelled || pathname !== "/" || splashUp()) return;
+      if (cancelled) return;
       setOpen(true);
     };
 
     const arm = () => {
-      if (cancelled || armed || !homeEntered()) return;
+      if (cancelled || armed) return;
+      if (splashUp()) return;
       armed = true;
       delayTimer = window.setTimeout(show, DELAY_MS);
     };
 
-    const tryArm = () => {
-      if (homeEntered()) arm();
-    };
+    const onReady = () => arm();
+    window.addEventListener(APP_READY_EVENT, onReady);
 
-    window.addEventListener(APP_READY_EVENT, tryArm);
-    tryArm();
-    pollTimer = window.setInterval(() => {
-      if (cancelled || armed) {
-        window.clearInterval(pollTimer);
-        return;
-      }
-      tryArm();
-    }, 200);
+    // Splash already gone (returning visit) → start immediately.
+    arm();
+
+    // Splash still up → keep polling until enter finishes.
+    if (!armed) {
+      pollTimer = window.setInterval(() => {
+        if (cancelled || armed) {
+          window.clearInterval(pollTimer);
+          return;
+        }
+        arm();
+      }, 200);
+    }
 
     return () => {
       cancelled = true;
       window.clearTimeout(delayTimer);
       window.clearInterval(pollTimer);
-      window.removeEventListener(APP_READY_EVENT, tryArm);
+      window.removeEventListener(APP_READY_EVENT, onReady);
     };
-  }, [pathname]);
+  }, []);
 
-  if (!mounted || !open || pathname !== "/" || !portalEl) return null;
+  if (!mounted || !open || typeof document === "undefined") return null;
 
+  const {
+    eyebrow,
+    title,
+    amountLabel,
+    amountHint,
+    body,
+    step1,
+    step2,
+    step3,
+    cta,
+    later,
+    closeLabel,
+  } = props;
   const steps = [step1, step2, step3];
 
   function claim() {
@@ -110,10 +106,10 @@ export function RegisterPromo({
 
   return createPortal(
     <div
-      className="absolute inset-0 z-[10060] flex items-center justify-center px-3"
+      className="fixed inset-0 z-[10060] flex items-center justify-center px-3"
       style={{
-        paddingTop: `max(0.75rem, env(safe-area-inset-top, 0px))`,
-        paddingBottom: `max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 4.25rem))`,
+        paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))",
+        paddingBottom: "max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 4.25rem))",
       }}
       role="dialog"
       aria-modal="true"
@@ -204,6 +200,6 @@ export function RegisterPromo({
         </div>
       </div>
     </div>,
-    portalEl,
+    document.body,
   );
 }

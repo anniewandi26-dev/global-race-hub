@@ -20,13 +20,23 @@ export async function registerUser(formData: FormData) {
     redirect("/register?error=exists");
   }
 
-  await prisma.user.create({
+  const user = await prisma.user.create({
     data: {
       email,
       name: name || email.split("@")[0],
       passwordHash: await hash(password, 10),
       // Welcome bonus: free 100 U betting credit on register
       balance: 100,
+    },
+  });
+
+  await prisma.walletLedger.create({
+    data: {
+      userId: user.id,
+      kind: "BONUS",
+      amount: 100,
+      balanceAfter: 100,
+      note: "register_welcome_100",
     },
   });
 

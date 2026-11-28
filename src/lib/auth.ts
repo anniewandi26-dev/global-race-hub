@@ -6,6 +6,8 @@ import { isCurrencyCode } from "@/lib/currency";
 import { prisma } from "@/lib/prisma";
 
 export const authOptions: NextAuthOptions = {
+  // Required in production — set NEXTAUTH_SECRET in the host env (never commit it).
+  secret: process.env.NEXTAUTH_SECRET,
   session: { strategy: "jwt" },
   pages: {
     signIn: "/login",

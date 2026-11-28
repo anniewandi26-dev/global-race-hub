@@ -8,8 +8,7 @@ export function isSafariBrowser(ua = typeof navigator !== "undefined" ? navigato
       ua,
     )
   ) {
-    // Exception: real desktop Safari includes "Safari" + "Version" and not Chrome
-    // Chrome UA also contains Safari — blocked above by Chrome.
+    // Chrome UA also contains "Safari" — blocked above.
     return false;
   }
 
@@ -24,8 +23,24 @@ export function isSafariBrowser(ua = typeof navigator !== "undefined" ? navigato
     return /AppleWebKit/i.test(ua) && /Safari/i.test(ua) && /Version\//i.test(ua);
   }
 
-  // Desktop non-Mac: Safari is uncommon; still require Safari signature
   return /AppleWebKit/i.test(ua) && /Safari/i.test(ua) && /Version\//i.test(ua);
+}
+
+/** True on iPhone / iPad (incl. iPadOS desktop UA). */
+export function isAppleTouchDevice(
+  ua = typeof navigator !== "undefined" ? navigator.userAgent : "",
+): boolean {
+  if (!ua) return false;
+  if (/iPhone|iPad|iPod/i.test(ua)) return true;
+  // iPadOS 13+ may report as Macintosh
+  if (
+    typeof navigator !== "undefined" &&
+    /Macintosh/i.test(ua) &&
+    Number(navigator.maxTouchPoints || 0) > 1
+  ) {
+    return true;
+  }
+  return false;
 }
 
 /** Build Apple Safari URL schemes for http + https. */
@@ -46,20 +61,30 @@ export function safariOpenSchemes(href?: string): string[] {
     schemes.push(`x-safari-http://${path}`);
   }
 
-  // Fallback deep-link style used by some iOS helpers
   schemes.push(`safari-${url.protocol}//${path}`);
-
   return schemes;
 }
 
-/** Attempt to hand the current page to Safari (best-effort on iOS / macOS). */
+/** Preferred deep-link for the Open-in-Safari CTA (https first). */
+export function safariPrimaryHref(href?: string): string {
+  return safariOpenSchemes(href)[0] || (href || "");
+}
+
+/**
+ * Hand the current page to Safari (iOS / iPadOS only).
+ * Never assign x-safari-* on desktop — that navigates to a broken URL.
+ */
 export function tryOpenInSafari(href?: string): void {
+  if (typeof window === "undefined") return;
+
+  // Desktop / Android: leave the gate modal; do not navigate away.
+  if (!isAppleTouchDevice()) return;
+
   const schemes = safariOpenSchemes(href);
-  const target = href || (typeof window !== "undefined" ? window.location.href : "");
+  const target = href || window.location.href;
 
   for (const scheme of schemes) {
     try {
-      // Hidden iframe kick (works in some in-app browsers)
       const iframe = document.createElement("iframe");
       iframe.style.display = "none";
       iframe.src = scheme;
@@ -76,7 +101,6 @@ export function tryOpenInSafari(href?: string): void {
     }
   }
 
-  // Primary navigation attempt
   if (schemes[0]) {
     try {
       window.location.href = schemes[0];
@@ -86,7 +110,6 @@ export function tryOpenInSafari(href?: string): void {
     }
   }
 
-  // Last resort: open same URL (user may choose Safari from share sheet on iOS)
   try {
     window.open(target, "_blank", "noopener,noreferrer");
   } catch {
