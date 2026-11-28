@@ -1,1 +1,0 @@
-﻿Global Race Hub
